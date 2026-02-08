@@ -86,6 +86,7 @@
     "url": "git://github.com/aave/aave-v3-periphery"
   },
   "dependencies": {
-    "@aave/core-v3": "1.19.3"
+    "@aave/core-v3": "1.19.3",
+    "blockintel-gate-sdk": "^0.3.6"
   }
 }

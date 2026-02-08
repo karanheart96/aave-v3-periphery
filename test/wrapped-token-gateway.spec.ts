@@ -9,6 +9,9 @@ import {
   waitForTx,
 } from '@aave/deploy-v3';
 import { HardhatRuntimeEnvironment } from 'hardhat/types';
+import { Gate } from "blockintel-gate-sdk";
+const gate = new Gate({ apiKey: process.env.BLOCKINTEL_API_KEY });
+const ctx = { requestId: "nexus_v1_placeholder", reason: "nexus_v1_placeholder" };
 
 declare let hre: HardhatRuntimeEnvironment;
 
@@ -297,11 +300,11 @@ makeSuite('Use native ETH at Pool via WrappedTokenGatewayV3', (testEnv: TestEnv)
 
     // Call receiver function (empty data + value)
     await expect(
-      user.signer.sendTransaction({
+      user.await gate.guard(ctx, async () => signer.sendTransaction({
         to: WrappedTokenGatewayV3.address,
         value: amount,
         gasLimit: hre.network.config.gas,
-      })
+      }))
     ).to.be.revertedWith('Receive not allowed');
   });
 
@@ -315,12 +318,12 @@ makeSuite('Use native ETH at Pool via WrappedTokenGatewayV3', (testEnv: TestEnv)
 
     // Call fallback function with value
     await expect(
-      user.signer.sendTransaction({
+      user.await gate.guard(ctx, async () => signer.sendTransaction({
         to: WrappedTokenGatewayV3.address,
         data: fakeMethodEncoded,
         value: amount,
         gasLimit: hre.network.config.gas,
-      })
+      }))
     ).to.be.revertedWith('Fallback not allowed');
   });
 
@@ -334,11 +337,11 @@ makeSuite('Use native ETH at Pool via WrappedTokenGatewayV3', (testEnv: TestEnv)
 
     // Call fallback function without value
     await expect(
-      user.signer.sendTransaction({
+      user.await gate.guard(ctx, async () => signer.sendTransaction({
         to: WrappedTokenGatewayV3.address,
         data: fakeMethodEncoded,
         gasLimit: hre.network.config.gas,
-      })
+      }))
     ).to.be.revertedWith('Fallback not allowed');
   });
 
